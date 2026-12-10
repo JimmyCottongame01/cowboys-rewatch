@@ -4,6 +4,7 @@ For every remaining Cowboys game, score each past regular-season win over the
 same opponent, pick the best one, and save the results to matches.json for the
 Roku channel to download.
 """
+import argparse
 import json
 from datetime import date
 from pathlib import Path
@@ -24,9 +25,37 @@ NAMES = {
 }
 
 
+def load_1990s():
+    """1990-1998 seasons from data/games_1970-2001.csv, reshaped to match nflverse.
+
+    This file has dates and scores but no kickoff times, so:
+    Monday games are Monday Night Football (7:00 p.m. or later),
+    and every other game is treated as an afternoon game.
+    """
+    path = Path("data/games_1970-2001.csv")
+    if not path.exists():
+        return pd.DataFrame()
+    old = pd.read_csv(path)
+    old = old[(old["season"] >= 1990) & (old["season"] <= 1998)]
+    abbr = {"LAR": "LA", "WSH": "WAS"}
+    gameday = pd.to_datetime(old["date"])
+    weekday = gameday.dt.day_name()
+    return pd.DataFrame({
+        "season": old["season"],
+        "game_type": old["playoff"].map(lambda p: "POST" if p else "REG"),
+        "gameday": old["date"],
+        "weekday": weekday,
+        "gametime": weekday.map(lambda d: "20:00" if d == "Monday" else "13:00"),
+        "home_team": old["home.abbr"].replace(abbr),
+        "away_team": old["visitor.abbr"].replace(abbr),
+        "home_score": old["home.score"],
+        "away_score": old["visitor.score"],
+    })
+
+
 def load_cowboys_games():
     """Load every Cowboys game, described from Dallas's side."""
-    games = pd.read_csv("data/games.csv")
+    games = pd.concat([load_1990s(), pd.read_csv("data/games.csv")], ignore_index=True)
     games["home_team"] = games["home_team"].replace(FRANCHISE)
     games["away_team"] = games["away_team"].replace(FRANCHISE)
     games["gameday"] = pd.to_datetime(games["gameday"])
@@ -85,11 +114,32 @@ def load_videos():
     return dict(zip(v["date"], v["youtube_id"]))
 
 
+def show_top(dal, upcoming, videos, n):
+    """Print the n best matches for each upcoming game, video or not. Saves nothing."""
+    for _, target in upcoming.iterrows():
+        print(describe(target))
+        for _, g in rank_wins(dal, target).head(n).iterrows():
+            day = f"{g['gameday']:%Y-%m-%d}"
+            has_video = "video" if day in videos else ""
+            print(f"   {g['score']:5.1f}  {day}  {'home' if g['dal_home'] else 'away'}  "
+                  f"{int(g['dal_score'])}-{int(g['opp_score']):<3}  {has_video}")
+        print()
+
+
 def main():
+    parser = argparse.ArgumentParser(description="Cowboys Rewatch matcher")
+    parser.add_argument("--top", type=int, metavar="N",
+                        help="just list the N best matches per game (doesn't save anything)")
+    args = parser.parse_args()
+
     dal = load_cowboys_games()
     videos = load_videos()
     today = pd.Timestamp(date.today())
     upcoming = dal[dal["gameday"] >= today].sort_values("gameday")
+
+    if args.top:
+        show_top(dal, upcoming, videos, args.top)
+        return
 
     results = []
     for _, target in upcoming.iterrows():

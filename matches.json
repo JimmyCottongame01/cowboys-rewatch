@@ -11,6 +11,20 @@
           "result": "Cowboys 13, Rams 10",
           "score": 64.1,
           "youtube_id": "WWFfY9FnQYQ"
+        },
+        {
+          "date": "2014-09-21",
+          "label": "Sun, Sep 21, 2014  |  Away",
+          "result": "Cowboys 34, Rams 31",
+          "score": 61.4,
+          "youtube_id": "p564Gzg_20k"
+        },
+        {
+          "date": "2011-10-23",
+          "label": "Sun, Oct 23, 2011  |  Home",
+          "result": "Cowboys 34, Rams 7",
+          "score": 45.7,
+          "youtube_id": "_r_S5lqOOoY"
         }
       ]
     },
@@ -24,6 +38,20 @@
           "result": "Cowboys 21, Jaguars 19",
           "score": 70.0,
           "youtube_id": "3ru3m9MG7xs"
+        },
+        {
+          "date": "2018-10-14",
+          "label": "Sun, Oct 14, 2018  |  Home",
+          "result": "Cowboys 40, Jaguars 7",
+          "score": 65.3,
+          "youtube_id": "zVgg1rK6dv4"
+        },
+        {
+          "date": "2014-11-09",
+          "label": "Sun, Nov 9, 2014  |  Away",
+          "result": "Cowboys 31, Jaguars 17",
+          "score": 35.7,
+          "youtube_id": "5v4pOMX2hAA"
         }
       ]
     },
@@ -37,6 +65,20 @@
           "result": "Cowboys 26, Giants 18",
           "score": 93.5,
           "youtube_id": "G8xd6jMff2M"
+        },
+        {
+          "date": "2021-12-19",
+          "label": "Sun, Dec 19, 2021  |  Away",
+          "result": "Cowboys 21, Giants 6",
+          "score": 57.1,
+          "youtube_id": "1P6zbOb5iOw"
+        },
+        {
+          "date": "1994-01-02",
+          "label": "Sun, Jan 2, 1994  |  Away",
+          "result": "Cowboys 16, Giants 13",
+          "score": 56.1,
+          "youtube_id": "01vWxvHn3Lw"
         }
       ]
     },
@@ -50,6 +92,20 @@
           "result": "Cowboys 44, Commanders 17",
           "score": 95.7,
           "youtube_id": "zq9OcZqFqqY"
+        },
+        {
+          "date": "2021-12-12",
+          "label": "Sun, Dec 12, 2021  |  Away",
+          "result": "Cowboys 27, Commanders 20",
+          "score": 83.7,
+          "youtube_id": "iA7KnfUHVoM"
+        },
+        {
+          "date": "2009-12-27",
+          "label": "Sun, Dec 27, 2009  |  Away",
+          "result": "Cowboys 17, Commanders 0",
+          "score": 83.4,
+          "youtube_id": "PYmPXO4btgw"
         }
       ]
     }
