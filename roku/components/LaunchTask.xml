@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Background task: asks the Roku system to open the YouTube app
+     (channel 837) at a specific video. This is "Method A", which worked. -->
+<component name="LaunchTask" extends="Task">
+  <interface>
+    <field id="videoId" type="string" />
+  </interface>
+  <script type="text/brightscript"><![CDATA[
+sub init()
+    m.top.functionName = "go"
+end sub
+
+sub go()
+    am = CreateObject("roAppManager")
+    am.LaunchApp("837", "", {contentId: m.top.videoId, mediaType: "movie"})
+end sub
+  ]]></script>
+</component>

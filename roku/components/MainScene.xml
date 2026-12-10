@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The app shell: background, title, and three screens.
+     Only one screen is visible at a time; MainScene.brs switches between them. -->
+<component name="MainScene" extends="Scene">
+  <script type="text/brightscript" uri="pkg:/components/MainScene.brs" />
+  <children>
+    <Poster uri="pkg:/images/bg.jpg" width="1920" height="1080" />
+    <Label text="COWBOYS REWATCH" translation="[120,50]" color="0xFFFFFFFF">
+      <Font role="font" uri="pkg:/fonts/Anton.ttf" size="84" />
+    </Label>
+
+    <GameView id="home" heading="NEXT GAME" showSchedule="true" focusable="true" />
+    <ScheduleView id="schedule" visible="false" focusable="true" />
+    <GameView id="detail" heading="FROM THE SCHEDULE" visible="false" focusable="true" />
+
+    <Label id="message" text="Loading..." translation="[120,235]"
+           font="font:MediumSystemFont" color="0xFFFFFFFF" visible="false" />
+  </children>
+</component>

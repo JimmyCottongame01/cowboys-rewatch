@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The Schedule screen: every remaining game in a list.
+     Up/Down moves through it (the LabelList handles that), OK opens a game. -->
+<component name="ScheduleView" extends="Group">
+  <interface>
+    <field id="games" type="array" onChange="fill" />
+    <field id="chosen" type="integer" alwaysNotify="true" />
+  </interface>
+  <script type="text/brightscript"><![CDATA[
+sub init()
+    m.list = m.top.findNode("list")
+    m.list.observeField("itemSelected", "onSelected")
+    m.top.observeField("focusedChild", "onFocus")
+end sub
+
+' Build one list row per game.
+sub fill()
+    content = CreateObject("roSGNode", "ContentNode")
+    for each g in m.top.games
+        row = content.CreateChild("ContentNode")
+        row.title = g.upcoming
+    end for
+    m.list.content = content
+end sub
+
+' When this screen gets focus, hand it to the list so the remote works.
+sub onFocus()
+    if m.top.hasFocus() then m.list.setFocus(true)
+end sub
+
+sub onSelected()
+    m.top.chosen = m.list.itemSelected
+end sub
+  ]]></script>
+  <children>
+    <Label text="SCHEDULE" translation="[120,190]"
+           font="font:SmallBoldSystemFont" color="0xB0B7BCFF" />
+    <Label text="OK: see rewatches     Back: return" translation="[120,235]"
+           font="font:SmallSystemFont" color="0xB0B7BCFF" />
+    <LabelList id="list" translation="[120,320]" itemSize="[1680,80]"
+               numRows="8" vertFocusAnimationStyle="floatingFocus"
+               color="0xFFFFFFFF" focusedColor="0x0B1A2EFF"
+               font="font:MediumSystemFont" focusedFont="font:MediumBoldSystemFont" />
+  </children>
+</component>

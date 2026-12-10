@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Background task: downloads a web address and returns its text. -->
+<component name="FetchTask" extends="Task">
+  <interface>
+    <field id="url" type="string" />
+    <field id="result" type="string" />
+    <field id="error" type="string" />
+  </interface>
+  <script type="text/brightscript"><![CDATA[
+sub init()
+    m.top.functionName = "go"
+end sub
+
+sub go()
+    xfer = CreateObject("roUrlTransfer")
+    xfer.SetCertificatesFile("common:/certs/ca-bundle.crt")  ' needed for https
+    xfer.InitClientCertificates()
+    xfer.SetUrl(m.top.url)
+    text = xfer.GetToString()
+    if text = "" then m.top.error = "(empty response - check the URL or internet)"
+    m.top.result = text
+end sub
+  ]]></script>
+</component>
