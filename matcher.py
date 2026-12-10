@@ -97,21 +97,30 @@ def main():
         if ranked.empty:
             print(f"{describe(target)}: no past wins over this opponent")
             continue
-        # Prefer the highest-scoring game that has a video; if none do, take the top score.
+        # Offer the 3 highest-scoring games that have a video.
+        # If none have a video yet, offer the single top score with no video.
         ranked["date_str"] = ranked["gameday"].dt.strftime("%Y-%m-%d")
         with_video = ranked[ranked["date_str"].isin(videos)]
-        best = with_video.iloc[0] if not with_video.empty else ranked.iloc[0]
-        best_date = best["date_str"]
+        choices = with_video.head(3) if not with_video.empty else ranked.head(1)
+
+        options = []
+        for _, g in choices.iterrows():
+            options.append({
+                "date": g["date_str"],
+                "label": f"{g['gameday']:%a, %b %-d, %Y}  |  {'Home' if g['dal_home'] else 'Away'}",
+                "result": f"Cowboys {int(g['dal_score'])}, "
+                          f"{NAMES[g['opponent']]} {int(g['opp_score'])}",
+                "score": float(g["score"]),
+                "youtube_id": videos.get(g["date_str"]),
+            })
+
         results.append({
             "date": f"{target['gameday']:%Y-%m-%d}",
             "upcoming": describe(target) + ("  |  Primetime" if target["primetime"] else ""),
-            "pick_date": best_date,
-            "pick": f"{describe(best)}  |  Cowboys {int(best['dal_score'])}, "
-                    f"{NAMES[best['opponent']]} {int(best['opp_score'])}",
-            "score": float(best["score"]),
-            "youtube_id": videos.get(best_date),
+            "options": options,
         })
-        print(f"{describe(target)}  ->  {best_date}  ({best['score']})")
+        picks = ", ".join(f"{o['date']} ({o['score']})" for o in options)
+        print(f"{describe(target)}  ->  {picks}")
 
     out = {"generated": f"{date.today():%Y-%m-%d}", "games": results}
     Path("matches.json").write_text(json.dumps(out, indent=2))
