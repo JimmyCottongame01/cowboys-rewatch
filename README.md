@@ -70,24 +70,98 @@ flowchart LR
 - **A video was tied to the wrong game.** I labeled a video with the wrong season, so the app showed one game and played another. Now I confirm each video's date and final score before adding it to `videos.csv`.
 - **Teams move.** The St. Louis/LA Rams, San Diego/LA Chargers and Oakland/Las Vegas Raiders are each treated as one franchise so their history counts.
 
-## How to run it
+## Set up your own copy
 
-**Matcher** (Python 3.10+, tested in WSL Ubuntu):
+**Cowboys fans:** follow the steps below as written.
+
+**Fans of any other team:** follow the same steps, plus the edits in [Using it for a different team](#using-it-for-a-different-team) before step 3.
+
+**Heads-up: you supply the videos.** The app doesn't find or download games. It only plays YouTube videos that you look up and list yourself. Without any, it still works, but each game shows a single card with no thumbnail and a "No video linked" message.
+
+**1. Fork or clone this repo, then set up Python** (3.10+; I used WSL Ubuntu):
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install pandas
+```
+
+**2. Download the game data** (not stored in the repo):
+
+```bash
 mkdir -p data
 curl -L -o data/games.csv https://github.com/nflverse/nfldata/raw/master/data/games.csv
 curl -L -o data/games_1970-2001.csv https://github.com/thebigez8/NFLelo/raw/master/data/nfl_results_1970-2001.csv
-
-python3 matcher.py            # writes matches.json for every remaining game
-python3 matcher.py --top 8    # just lists the 8 best matches per game (saves nothing)
 ```
 
-Add videos in `videos.csv` (`date,youtube_id`, one game per line), rerun the matcher, and push. GitHub Pages republishes `matches.json` within a couple of minutes.
+**3. See which games to look for.** This lists the 10 best matches for each remaining game and doesn't save anything:
 
-**Roku channel:** turn on developer mode (on the remote: Home ×3, Up ×2, Right, Left, Right, Left, Right), zip the contents of `roku/`, and upload it at `http://<roku-ip>` → Install with zip.
+```bash
+python3 matcher.py --top 10
+```
+
+**4. Find those games on YouTube.** Search for the matchup and year (for example, "Cowboys Rams 2002 full game"), and check that the video's date and final score match the game. The **video ID** is the part of the link after `v=`. In `https://www.youtube.com/watch?v=WWFfY9FnQYQ`, the ID is `WWFfY9FnQYQ`.
+
+**5. List your videos in `videos.csv`** in the project folder: a header line, then one game per line with the game's date (`YYYY-MM-DD`, as shown by `--top`) and its video ID:
+
+```
+date,youtube_id
+2002-09-29,WWFfY9FnQYQ
+2014-09-21,p564Gzg_20k
+```
+
+This file is in `.gitignore`, so it stays on your computer. The IDs do end up in the public `matches.json`, though, so stick to videos you're comfortable linking publicly.
+
+**6. Build the picks:**
+
+```bash
+python3 matcher.py    # writes matches.json: the top 3 matches with videos for each remaining game
+```
+
+**7. Publish `matches.json` with GitHub Pages.** Commit and push, then in your repo go to **Settings → Pages**, choose branch **main** and folder **/(root)**, and save. Your file will be at `https://<your-username>.github.io/<your-repo>/matches.json`. GitHub usernames show up in lowercase in that address.
+
+**8. Point the channel at your file.** In `roku/components/MainScene.brs`, replace the address in `matchesUrl()` with yours. (Otherwise the channel shows my picks.)
+
+**9. Install the channel on your Roku.**
+- Turn on developer mode with the remote: **Home ×3, Up ×2, Right, Left, Right, Left, Right**. Note the IP address shown, accept the terms, and set a password.
+- Zip the **contents** of `roku/` (the `manifest` file has to be at the top level of the zip, not inside a `roku` folder).
+- In a browser on the same Wi-Fi, go to `http://<roku-ip>`, sign in as `rokudev`, upload the zip, and click **Install with zip**.
+
+**Each week after that:** add videos for the newly listed games to `videos.csv`, rerun `python3 matcher.py`, commit and push. The channel picks up the new `matches.json` the next time it opens; no reinstall needed.
+
+**Tip:** to open a video, the channel asks Roku to launch the YouTube app. If YouTube was left running in the background (you pressed Home instead of exiting), it may resume where you left off instead of opening the new video. Exit YouTube with Back to avoid that.
+
+## Using it for a different team
+
+The code is built around the Cowboys, but the game data covers every team, so switching takes a few edits. Use your team's code from this list:
+
+`ARI ATL BAL BUF CAR CHI CIN CLE DAL DEN DET GB HOU IND JAX KC LA LAC LV MIA MIN NE NO NYG NYJ PHI PIT SEA SF TB TEN WAS`
+
+Teams that moved are already merged into one franchise (St. Louis/LA Rams = `LA`, San Diego/LA Chargers = `LAC`, Oakland/Las Vegas Raiders = `LV`).
+
+**In `matcher.py`** (example for the Bears, `CHI`):
+
+1. In `load_cowboys_games()`, change all three `"DAL"` to your team's code:
+   ```python
+   dal = games[(games["home_team"] == "CHI") | (games["away_team"] == "CHI")].copy()
+   dal["dal_home"] = dal["home_team"] == "CHI"
+   ```
+   (The `dal` names are just labels and can stay as they are.)
+2. In the `NAMES` list near the top, add the Cowboys, since they're now a possible opponent. Without this line the matcher stops with an error the first time it reaches a game against Dallas:
+   ```python
+   "DAL": "Cowboys",
+   ```
+3. Near the bottom, in the `"result"` line, change `Cowboys` to your team's name:
+   ```python
+   "result": f"Bears {int(g['dal_score'])}, "
+   ```
+
+**In the Roku channel** (rebranding is optional; it works without it):
+
+- `roku/manifest`: change `title=Cowboys Rewatch`
+- `roku/components/MainScene.xml`: change the `COWBOYS REWATCH` title text
+- `roku/images/`: replace `icon_hd.png` (290×218), `icon_fhd.png` (540×405) and `splash_fhd.jpg` (1920×1080) with your own images at the same sizes and file names, since the title is part of those pictures. `bg.jpg` has no text and can stay.
+
+Then continue with step 3. `--top 10` will list matches for your team's upcoming games.
 
 ## How I built it
 
