@@ -97,8 +97,11 @@ def main():
         if ranked.empty:
             print(f"{describe(target)}: no past wins over this opponent")
             continue
-        best = ranked.iloc[0]
-        best_date = f"{best['gameday']:%Y-%m-%d}"
+        # Prefer the highest-scoring game that has a video; if none do, take the top score.
+        ranked["date_str"] = ranked["gameday"].dt.strftime("%Y-%m-%d")
+        with_video = ranked[ranked["date_str"].isin(videos)]
+        best = with_video.iloc[0] if not with_video.empty else ranked.iloc[0]
+        best_date = best["date_str"]
         results.append({
             "date": f"{target['gameday']:%Y-%m-%d}",
             "upcoming": describe(target) + ("  |  Primetime" if target["primetime"] else ""),
